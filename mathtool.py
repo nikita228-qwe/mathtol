@@ -14,8 +14,8 @@ def handle_solve(args):
             a = int(input("Введите A: "))
             b = int(input("Введите B: "))
             c = int(input("Введите C: "))
-        except (ValueError, EOFError) as error:
-            raise ValueError("коэффициент не является целым числом") from error
+        except (ValueError, EOFError):
+            raise ValueError("коэффициент не является целым числом")
     elif None in (a, b, c):
         raise ValueError("укажите все три коэффициента либо ни одного")
 
@@ -40,8 +40,8 @@ def read_numbers(lines):
         for word in line.split():
             try:
                 numbers.append(float(word))
-            except ValueError as error:
-                raise ValueError(f"{word} не является числом") from error
+            except ValueError:
+                raise ValueError(f"{word} не является числом")
             if len(numbers) > stats.MAX_COUNT:
                 raise ValueError(f"чисел больше {stats.MAX_COUNT}")
     return numbers
@@ -55,8 +55,8 @@ def handle_stats(args):
         try:
             with open(args.input, encoding="utf-8-sig") as lines:
                 numbers = read_numbers(lines)
-        except OSError as error:
-            raise OSError("файл не открывается") from error
+        except OSError:
+            raise OSError("файл не открывается")
 
     stats.validate(numbers)
     for name, func, fmt in stats.REPORT:
@@ -107,9 +107,10 @@ args = parser.parse_args()
 
 if args.command is None:
     parser.print_help()
-else:
-    try:
-        HANDLERS[args.command](args)
-    except (ValueError, OSError) as error:
-        print(f"ОШИБКА: {error}", file=sys.stderr)
-        sys.exit(1)
+    sys.exit(0)
+
+try:
+    sys.exit(HANDLERS[args.command](args))
+except (ValueError, OSError) as error:
+    print(f"ОШИБКА: {error}", file=sys.stderr)
+    sys.exit(1)

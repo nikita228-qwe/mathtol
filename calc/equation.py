@@ -2,7 +2,7 @@
 
 import math
 
-MAX_VALUE = 10_000
+MAX_VALUE = 10000
 
 
 def validate_coefficients(numbers):
@@ -27,7 +27,6 @@ def solve(a, b, c):
         return "квадратное", d, [-b / (2 * a) + 0.0]
 
     root = math.sqrt(d)
-    return "квадратное", d, [
-        (-b + root) / (2 * a) + 0.0,
-        (-b - root) / (2 * a) + 0.0,
-    ]
+    x1 = (-b + root) / (2 * a) + 0.0
+    x2 = (-b - root) / (2 * a) + 0.0
+    return "квадратное", d, [x1, x2]

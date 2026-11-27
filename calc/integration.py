@@ -2,7 +2,7 @@
 
 import math
 
-MAX_STEPS = 100_000
+MAX_STEPS = 100000
 
 
 def ratio(x):
@@ -27,11 +27,9 @@ def validate_limits(start, end, low, high, with_ends):
         raise ValueError("пределы интегрирования должны быть конечными")
     if start >= end:
         raise ValueError("начальный предел не меньше конечного")
-    if with_ends:
-        inside = low <= start < end <= high
-    else:
-        inside = low < start < end < high
-    if not inside:
+    if start < low or end > high:
+        raise ValueError("предел вне промежутка")
+    if not with_ends and (start == low or end == high):
         raise ValueError("предел вне промежутка")
 
 
@@ -42,5 +40,6 @@ def integrate(f, start, end, steps):
     dx = (end - start) / steps
     result = 0.0
     for i in range(steps):
-        result += f(start + i * dx) * dx
+        x = start + i * dx
+        result += f(x) * dx
     return result

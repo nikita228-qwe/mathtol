@@ -3,7 +3,7 @@
 import math
 
 MAX_COUNT = 20
-MAX_ABS = 10_000
+MAX_ABS = 10000
 
 
 def validate(numbers):
