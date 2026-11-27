@@ -1,76 +1,116 @@
-import math
-import sys
-m=500000000000
-def cr():
+"""Точка входа mathtool, получение данных и вывод результатов."""
 
-    print("mathtool — решение уравнений вида A*x^2 + B*x + C = 0")
-    print("Использование:")
-    print("    python mathtool.py                         вывод справки")
-    print("    python mathtool.py --help                  вывод справки")
-    print("    python mathtool.py solve                   ввод коэффициентов с клавиатуры")
-    print("    python mathtool.py solve -a 1 -b -3 -c 2   решение с заданными коэффициентами")
-    print("")
-    print(F"Коэффициенты A, B, C — целые числа, по модулю не превышающие {m}")
-zn = sys.argv[1:]
-if not zn:
-    cr()
-    sys.exit(0)
-elif zn[0] == "--help":
-    cr()
-    sys.exit(0)
-elif zn[0] == "solve" or zn[0] == "sol":
-     
-     
-    try:
-        if len(zn) == 1:
+import sys
+
+from calc import equation, integration, series, stats
+from cli import build_parser
+
+
+def handle_solve(args):
+    """Получить коэффициенты, решить уравнение и напечатать ответ."""
+    a, b, c = args.a, args.b, args.c
+    if a is None and b is None and c is None:
+        try:
             a = int(input("Введите A: "))
             b = int(input("Введите B: "))
             c = int(input("Введите C: "))
-        elif len(zn) == 7:
-            if zn[1] != "-a" or zn[3] != "-b" or zn[5] != "-c":
-                print("ОШИБКА: неизвестный параметр, ожидаются -a, -b, -c", file=sys.stderr)
-                sys.exit(1)
-            a = int(zn[2])
-            b = int(zn[4])
-            c = int(zn[6])
-        else: 
-            print("ОШИБКА: неверный набор параметров", file=sys.stderr)
-            sys.exit(1)
-    except ValueError:
-        print("ОШИБКА: коэффициент не является целым числом", file=sys.stderr)
-        sys.exit(1)
-    else:
-        if abs(a) > m or abs(b) > m or abs(c) > m:
-            print(f"ОШИБКА: коэффициенты должны быть целыми числами, по модулю не превышающими {m}", file=sys.stderr)
-            sys.exit(1)
-        else:
-            if a!=0:
-                d = b**2 - 4*a*c 
-                if d>0:
-                    x1= (-b + math.sqrt(d)) / (2*a)
-                    x2= (-b - math.sqrt(d)) / (2*a)
-                    print("Уравнение квадратное")
-                    print(f"D = {d}")
-                    print(f"x1 = {x1:.3f}")
-                    print(f"x2 = {x2:.3f}")
-                elif d==0:
-                    x = -b / (2*a)
-                    print("Уравнение квадратное")
-                    print(f"D = {d}")
-                    print(f"x = {x:.3f}")
-                else:
-                    print ("Уравнение квадратное не имеет действительных корней")
-                    print(f"D = {d}")
-                    print("Действительных корней нет")
-                    sys.exit(0)
+        except (ValueError, EOFError):
+            raise ValueError("коэффициент не является целым числом")
+    elif None in (a, b, c):
+        raise ValueError("укажите все три коэффициента либо ни одного")
 
-            if a==0 and b!=0:
-                x = c*(-1)/b
-                print("Уравнение линейное")
-                print(f"x = {x:.3f}")
-            if a==0 and b==0:
-                print("ОШИБКА: это не уравнение, неизвестное отсутствует", file=sys.stderr)
-                sys.exit(1)
-else:
-    print("ОШИБКА: неизвестная команда, ожидается solve",file=sys.stderr )
+    equation_type, d, roots = equation.solve(a, b, c)
+    print(f"Уравнение {equation_type}")
+    if d is not None:
+        print(f"Дискриминант: {d}")
+    if len(roots) == 2:
+        print(f"x1 = {roots[0]:.3f}")
+        print(f"x2 = {roots[1]:.3f}")
+    elif roots:
+        print(f"x = {roots[0]:.3f}")
+    else:
+        print("Действительных корней нет")
+    return 0
+
+
+def read_numbers(lines):
+    """Прочитать вещественные числа из строк файла или стандартного ввода."""
+    numbers = []
+    for line in lines:
+        for word in line.split():
+            try:
+                numbers.append(float(word))
+            except ValueError:
+                raise ValueError(f"{word} не является числом")
+            if len(numbers) > stats.MAX_COUNT:
+                raise ValueError(f"чисел больше {stats.MAX_COUNT}")
+    return numbers
+
+
+def handle_stats(args):
+    """Прочитать последовательность и напечатать все показатели."""
+    if args.input is None:
+        numbers = read_numbers(sys.stdin)
+    else:
+        try:
+            with open(args.input, encoding="utf-8-sig") as lines:
+                numbers = read_numbers(lines)
+        except OSError:
+            raise OSError("файл не открывается")
+
+    stats.validate(numbers)
+    for name, func, fmt in stats.REPORT:
+        number = func(numbers)
+        if number is None:
+            answer = "НЕ СУЩЕСТВУЕТ"
+        else:
+            answer = format(number, fmt)
+        print(f"{name}: {answer}")
+    return 0
+
+
+def handle_series(args):
+    """Просуммировать выбранный ряд и напечатать число слагаемых."""
+    term, formula = series.FORMULAS[args.func]
+    if args.terms is not None:
+        count = args.terms
+        result = series.sum_by_terms(term, count)
+    else:
+        result, count = series.sum_by_eps(term, args.eps)
+
+    print(formula)
+    print(f"Слагаемых: {count}")
+    print(f"Сумма ряда: {result:.4f}")
+    return 0
+
+
+def handle_integrate(args):
+    """Проверить пределы, вычислить интеграл и напечатать результат."""
+    func, formula, low, high, with_ends = integration.FUNCTIONS[args.func]
+    integration.validate_limits(args.start, args.end, low, high, with_ends)
+    result = integration.integrate(func, args.start, args.end, args.steps)
+    print(formula)
+    print(f"Значение интеграла: {result:.4f}")
+    return 0
+
+
+HANDLERS = {
+    "solve": handle_solve,
+    "stats": handle_stats,
+    "series": handle_series,
+    "integrate": handle_integrate,
+}
+
+
+parser = build_parser()
+args = parser.parse_args()
+
+if args.command is None:
+    parser.print_help()
+    sys.exit(0)
+
+try:
+    sys.exit(HANDLERS[args.command](args))
+except (ValueError, OSError) as error:
+    print(f"ОШИБКА: {error}", file=sys.stderr)
     sys.exit(1)
