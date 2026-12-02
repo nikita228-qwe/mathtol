@@ -2,7 +2,7 @@
 
 import argparse
 
-from calc import equation, integration, series, stats
+from calc import arrays, equation, integration, series, sorting, stats
 
 
 def build_parser():
@@ -57,4 +57,32 @@ def build_parser():
                           help="верхний предел интегрирования")
     integrate_parser.add_argument("--steps", type=int, required=True,
                           help=f"количество шагов от 1 до {integration.MAX_STEPS}")
+    fill_parser = commands.add_parser(
+        "fill", help="создать массив случайных целых чисел", allow_abbrev=False,
+    )
+    fill_parser.add_argument("-c", "--count", type=int, required=True,
+                            help=f"количество элементов от 1 до {arrays.MAX_COUNT}")
+    fill_parser.add_argument("--min", type=int, default=arrays.MIN_VALUE,
+                            help=f"нижняя граница, по умолчанию {arrays.MIN_VALUE}")
+    fill_parser.add_argument("--max", type=int, default=arrays.MAX_VALUE,
+                            help=f"верхняя граница, по умолчанию {arrays.MAX_VALUE}")
+    fill_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+    fill_parser.add_argument("-o", "--output", help="файл для созданного массива")
+
+    sort_parser = commands.add_parser(
+        "sort", help="отсортировать массив", allow_abbrev=False,
+    )
+    sort_parser.add_argument("-m", "--method", choices=sorting.METHODS, required=True,
+                            help="алгоритм сортировки")
+    sort_parser.add_argument("--order", choices=("asc", "desc"), default="asc",
+                            help="asc — по возрастанию, desc — по убыванию")
+    sort_parser.add_argument("-i", "--input", help="файл с массивом, иначе ввод с клавиатуры")
+    sort_parser.add_argument("-o", "--output", help="файл для отсортированного массива")
+
+    search_parser = commands.add_parser(
+        "search", help="найти число в массиве по возрастанию", allow_abbrev=False,
+    )
+    search_parser.add_argument("-v", "--value", type=int, required=True,
+                              help=f"искомое целое число по модулю до {arrays.MAX_SEARCH}")
+    search_parser.add_argument("-i", "--input", help="файл с массивом, иначе ввод с клавиатуры")
     return parser

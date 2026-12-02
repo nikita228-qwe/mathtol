@@ -1,8 +1,9 @@
 """Точка входа mathtool, получение данных и вывод результатов."""
 
 import sys
+import time
 
-from calc import equation, integration, series, stats
+from calc import arrays, equation, integration, series, sorting, stats
 from cli import build_parser
 
 
@@ -94,11 +95,93 @@ def handle_integrate(args):
     return 0
 
 
+def read_array(path):
+    """Прочитать целые числа из файла либо до пустой строки или EOF."""
+    if path is not None:
+        with open(path, encoding="utf-8-sig") as file:
+            text = file.read()
+    else:
+        print("Введите числа. Пустая строка завершает ввод:", file=sys.stderr)
+        lines = []
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+            if not line.strip():
+                break
+            lines.append(line)
+        text = " ".join(lines)
+
+    words = text.replace(",", " ").split()
+    try:
+        values = [int(word) for word in words]
+    except ValueError:
+        raise ValueError("элемент массива не является целым числом")
+    arrays.validate(values)
+    return values
+
+
+def write_array(values, path):
+    """Напечатать массив либо записать одну строку в файл UTF-8."""
+    text = " ".join(str(value) for value in values) + "\n"
+    if path is None:
+        print(text, end="")
+    else:
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(text)
+        print(f"Записано элементов: {len(values)} в файл {path}")
+
+
+def measure(name, operation, parameters):
+    """Измерить только расчётную операцию и вернуть её результат."""
+    start = time.perf_counter()
+    result = operation(*parameters)
+    elapsed = time.perf_counter() - start
+    print(f"Время операции {name}: {elapsed:.6f} с", file=sys.stderr)
+    return result
+
+
+def handle_fill(args):
+    """Создать случайный массив и вывести или сохранить его."""
+    values = arrays.fill(args.count, args.min, args.max, args.seed)
+    write_array(values, args.output)
+    return 0
+
+
+def handle_sort(args):
+    """Прочитать массив, отсортировать выбранным методом и вывести."""
+    values = read_array(args.input)
+    method = sorting.METHODS[args.method]
+    descending = args.order == "desc"
+    measure(f"sort ({args.method})", method, [values, descending])
+    write_array(values, args.output)
+    print("Массив отсортирован.")
+    return 0
+
+
+def handle_search(args):
+    """Проверить порядок и найти число двоичным поиском."""
+    if abs(args.value) > arrays.MAX_SEARCH:
+        raise ValueError(f"модуль искомого числа больше {arrays.MAX_SEARCH}")
+    values = read_array(args.input)
+    arrays.check_order(values)
+    index = arrays.binary_search(values, args.value)
+    if index is None:
+        print(f"Значение {args.value} не найдено.", file=sys.stderr)
+        return 1
+    print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
     "series": handle_series,
     "integrate": handle_integrate,
+    "fill": handle_fill,
+    "sort": handle_sort,
+    "search": handle_search,
 }
 
 
