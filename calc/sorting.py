@@ -99,10 +99,44 @@ def quick_part(values, left, right, descending):
             right = j
 
 
+def merge(values, descending=False):
+    """Сортировка слиянием, сохраняющая порядок равных элементов."""
+    merge_part(values, 0, len(values) - 1, descending)
+
+
+def merge_part(values, left, right, descending):
+    """Отсортировать две половины и объединить их."""
+    if left >= right:
+        return
+    middle = (left + right) // 2
+    merge_part(values, left, middle, descending)
+    merge_part(values, middle + 1, right, descending)
+    merge_halves(values, left, middle, right, descending)
+
+
+def merge_halves(values, left, middle, right, descending):
+    """Слить соседние упорядоченные части во временный список."""
+    result = []
+    i = left
+    j = middle + 1
+    while i <= middle and j <= right:
+        if before(values[j], values[i], descending):
+            result.append(values[j])
+            j += 1
+        else:
+            # При равенстве первым берём элемент левой половины.
+            result.append(values[i])
+            i += 1
+    result.extend(values[i:middle + 1])
+    result.extend(values[j:right + 1])
+    values[left:right + 1] = result
+
+
 METHODS = {
     "bubble": bubble,
     "selection": selection,
     "insertion": insertion,
     "counting": counting,
+    "merge": merge,
     "quick": quick,
 }
