@@ -1,4 +1,4 @@
-"""Четыре сортировки, изменяющие переданный список."""
+"""Семь сортировок, изменяющие переданный список."""
 
 from calc.arrays import MIN_VALUE, MAX_VALUE
 
@@ -132,11 +132,37 @@ def merge_halves(values, left, middle, right, descending):
     values[left:right + 1] = result
 
 
+def sift(values, i, size, descending):
+    """Просеять элемент вниз в рабочей части кучи размера size."""
+    while True:
+        best = i
+        for child in (2 * i + 1, 2 * i + 2):
+            if child < size and before(values[best], values[child], descending):
+                best = child
+        if best == i:
+            return
+        values[i], values[best] = values[best], values[i]
+        i = best
+
+
+def heap(values, descending=False):
+    """Пирамидальная сортировка с максимальной или минимальной кучей."""
+    n = len(values)
+    # Строим кучу снизу вверх, начиная с последнего родителя.
+    for i in range(n // 2 - 1, -1, -1):
+        sift(values, i, n, descending)
+    for end in range(n - 1, 0, -1):
+        values[0], values[end] = values[end], values[0]
+        # Элемент end уже на месте, поэтому он исключён из кучи.
+        sift(values, 0, end, descending)
+
+
 METHODS = {
     "bubble": bubble,
     "selection": selection,
     "insertion": insertion,
     "counting": counting,
-    "merge": merge,
     "quick": quick,
+    "merge": merge,
+    "heap": heap,
 }
