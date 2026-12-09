@@ -64,9 +64,45 @@ def counting(values, descending=False):
             k += 1
 
 
+def before(a, b, descending):
+    """Проверить, должно ли a стоять раньше b в выбранном порядке."""
+    return out_of_order(b, a, descending)
+
+
+def quick(values, descending=False):
+    """Быстрая сортировка Хоара с ограниченной глубиной рекурсии."""
+    quick_part(values, 0, len(values) - 1, descending)
+
+
+def quick_part(values, left, right, descending):
+    """Разбить часть массива и рекурсивно обработать меньшую половину."""
+    while left < right:
+        pivot = values[(left + right) // 2]
+        i = left
+        j = right
+        while i <= j:
+            while before(values[i], pivot, descending):
+                i += 1
+            while before(pivot, values[j], descending):
+                j -= 1
+            if i <= j:
+                values[i], values[j] = values[j], values[i]
+                i += 1
+                j -= 1
+
+        # Меньшую часть обрабатываем рекурсией, большую — этим же циклом.
+        if j - left < right - i:
+            quick_part(values, left, j, descending)
+            left = i
+        else:
+            quick_part(values, i, right, descending)
+            right = j
+
+
 METHODS = {
     "bubble": bubble,
     "selection": selection,
     "insertion": insertion,
     "counting": counting,
+    "quick": quick,
 }
