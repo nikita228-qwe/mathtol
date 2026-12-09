@@ -2920,3 +2920,92 @@ stderr:
 Проверены изменение исходного списка и возврат None.
 quick дополнительно проверен на 1 000 000 одинаковых чисел без RecursionError.
 merge проверен на сохранение порядка равных элементов в обоих направлениях.
+
+========================================================================
+Лабораторная работа № 4. Сравнение времени всех семи методов
+Python: 3.12.1
+Размеры: 1000, 3000, 10000. Генератор: fill, seed 1, диапазон -100..100.
+Запуск из терминала без отладчика. Три свежих запуска каждого метода.
+Каждый запуск заново читает исходный файл и записывает отдельный результат.
+Время взято из существующей measure: только сортировка, без чтения и записи.
+Результаты сравниваются побайтово; лишние временные копии затем удаляются.
+В репозитории оставлено по одному sorted_<размер>.txt для каждого размера.
+Секунды зависят от компьютера; обязательного порога времени нет.
+
+Количество | Метод | t1 | t2 | t3 | Среднее
+1000 | bubble | 0.040658 | 0.040804 | 0.040301 | 0.040588
+1000 | selection | 0.026981 | 0.027518 | 0.026526 | 0.027008
+1000 | insertion | 0.023153 | 0.019776 | 0.019402 | 0.020777
+1000 | counting | 0.000104 | 0.000098 | 0.000096 | 0.000099
+1000 | quick | 0.001174 | 0.001160 | 0.001265 | 0.001200
+1000 | merge | 0.001395 | 0.001415 | 0.001523 | 0.001444
+1000 | heap | 0.002136 | 0.002244 | 0.002135 | 0.002172
+3000 | bubble | 0.536031 | 0.420444 | 0.424989 | 0.460488
+3000 | selection | 0.250050 | 0.243751 | 0.249154 | 0.247652
+3000 | insertion | 0.207054 | 0.200769 | 0.198111 | 0.201978
+3000 | counting | 0.000313 | 0.000249 | 0.000235 | 0.000266
+3000 | quick | 0.003621 | 0.003726 | 0.003570 | 0.003639
+3000 | merge | 0.004812 | 0.004428 | 0.004586 | 0.004609
+3000 | heap | 0.008079 | 0.007821 | 0.007697 | 0.007866
+10000 | bubble | 4.950446 | 4.933998 | 4.964177 | 4.949540
+10000 | selection | 2.933326 | 2.907692 | 2.847920 | 2.896313
+10000 | insertion | 2.437830 | 2.439931 | 2.346326 | 2.408029
+10000 | counting | 0.000738 | 0.000829 | 0.000727 | 0.000765
+10000 | quick | 0.014727 | 0.015936 | 0.014277 | 0.014980
+10000 | merge | 0.018645 | 0.017968 | 0.017035 | 0.017883
+10000 | heap | 0.032786 | 0.031638 | 0.033010 | 0.032478
+
+Команды повторения (из корня проекта):
+python mathtool.py fill -c 1000 --seed 1 -o array_1000.txt
+python mathtool.py sort -m bubble --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m selection --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m insertion --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m counting --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m quick --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m merge --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py sort -m heap --order asc -i array_1000.txt -o sorted_1000.txt
+python mathtool.py fill -c 3000 --seed 1 -o array_3000.txt
+python mathtool.py sort -m bubble --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m selection --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m insertion --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m counting --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m quick --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m merge --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py sort -m heap --order asc -i array_3000.txt -o sorted_3000.txt
+python mathtool.py fill -c 10000 --seed 1 -o array_10000.txt
+python mathtool.py sort -m bubble --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m selection --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m insertion --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m counting --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m quick --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m merge --order asc -i array_10000.txt -o sorted_10000.txt
+python mathtool.py sort -m heap --order asc -i array_10000.txt -o sorted_10000.txt
+Каждую команду sort выполнить три раза. Для сравнения файлов сохранять временную
+копию результата каждого метода и сравнивать её с первым результатом данного размера.
+После проверки временные копии можно удалить: они содержат одинаковые числа.
+
+Выводы по фактически полученным данным:
+1000: быстрее всех counting; среди новых методов быстрее quick.
+3000: быстрее всех counting; среди новых методов быстрее quick.
+10000: быстрее всех counting; среди новых методов быстрее quick.
+Теоретические оценки:
+bubble, selection, insertion: O(n^2) в среднем и худшем случае; на случайных данных рост близок к квадратичному.
+quick: в среднем O(n log n), в худшем O(n^2); рекурсия только по меньшей части, стек O(log n).
+merge: O(n log n), дополнительная память O(n); при равенстве берётся левый элемент, сортировка устойчивая.
+heap: O(n log n), дополнительная память O(1); рабочая куча уменьшается после каждого извлечения.
+counting: O(n + k), память O(k), где k = 201. Узкий диапазон делает подсчёт особенно быстрым.
+Новые методы выигрывают у квадратичных на больших случайных массивах, но подсчёт может быть быстрее новых.
+При росте n с 1000 до 10000 O(n^2) предсказывает примерно 100-кратный рост,
+O(n log n) — примерно 13-кратный, O(n + 201) — примерно 8.5-кратный.
+Это оценки порядка роста, а не гарантированные отношения секунд.
+
+Наблюдаемый рост среднего времени между 1000 и 10000 элементами:
+bubble: в 121.95 раза.
+selection: в 107.24 раза.
+insertion: в 115.90 раза.
+counting: в 7.70 раза.
+quick: в 12.49 раза.
+merge: в 12.38 раза.
+heap: в 14.96 раза.
+
+Итог: 21 строка таблицы, 63 замера; содержимое всех 63 файлов проверено.
