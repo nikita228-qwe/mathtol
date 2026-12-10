@@ -85,4 +85,20 @@ def build_parser():
     search_parser.add_argument("-v", "--value", type=int, required=True,
                               help=f"искомое целое число по модулю до {arrays.MAX_SEARCH}")
     search_parser.add_argument("-i", "--input", help="файл с массивом, иначе ввод с клавиатуры")
+
+    select_parser = commands.add_parser(
+        "select", help="найти k-е число по величине без полной сортировки",
+        allow_abbrev=False,
+    )
+    select_parser.add_argument("-k", "--rank", type=int, required=True,
+                              help="номер статистики от 1 до длины массива")
+    select_parser.add_argument("-i", "--input", help="файл с массивом, иначе ввод с клавиатуры")
+    select_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+
+    shuffle_parser = commands.add_parser(
+        "shuffle", help="перемешать массив", allow_abbrev=False,
+    )
+    shuffle_parser.add_argument("-i", "--input", help="файл с массивом, иначе ввод с клавиатуры")
+    shuffle_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+    shuffle_parser.add_argument("-o", "--output", help="файл с перемешанным массивом")
     return parser

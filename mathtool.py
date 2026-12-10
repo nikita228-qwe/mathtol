@@ -3,7 +3,7 @@
 import sys
 import time
 
-from calc import arrays, equation, integration, series, sorting, stats
+from calc import arrays, equation, integration, selection, series, sorting, stats
 from cli import build_parser
 
 
@@ -174,6 +174,23 @@ def handle_search(args):
     return 0
 
 
+def handle_select(args):
+    """Прочитать массив и вывести значение порядковой статистики."""
+    values = read_array(args.input)
+    result = selection.statistic(values, args.rank, args.seed)
+    print(f"Значение порядковой статистики: {result}")
+    return 0
+
+
+def handle_shuffle(args):
+    """Прочитать массив, перемешать и вывести либо сохранить его."""
+    values = read_array(args.input)
+    arrays.shuffle(values, args.seed)
+    write_array(values, args.output)
+    print("Массив перемешан.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
@@ -182,18 +199,21 @@ HANDLERS = {
     "fill": handle_fill,
     "sort": handle_sort,
     "search": handle_search,
+    "select": handle_select,
+    "shuffle": handle_shuffle,
 }
 
 
-parser = build_parser()
-args = parser.parse_args()
+if __name__ == "__main__":
+    parser = build_parser()
+    args = parser.parse_args()
 
-if args.command is None:
-    parser.print_help()
-    sys.exit(0)
+    if args.command is None:
+        parser.print_help()
+        sys.exit(0)
 
-try:
-    sys.exit(HANDLERS[args.command](args))
-except (ValueError, OSError) as error:
-    print(f"ОШИБКА: {error}", file=sys.stderr)
-    sys.exit(1)
+    try:
+        sys.exit(HANDLERS[args.command](args))
+    except (ValueError, OSError) as error:
+        print(f"ОШИБКА: {error}", file=sys.stderr)
+        sys.exit(1)
